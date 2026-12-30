@@ -20,8 +20,8 @@ static/uploads/
 # Environment variables
 .env
 
-# Dataset
-dataset/
+# Dataset backups (keep main CSV tracked)
+dataset/*.bak
 
 # Local backups
 *.bak
