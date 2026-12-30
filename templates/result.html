@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ScanSafe | Scan Result</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <script>
+
+        tailwind.config = {
+
+            theme: {
+
+                extend: {
+
+                    fontFamily: {
+
+                        poppins: ["Poppins"]
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+</head>
+
+<body class="bg-slate-950 text-white font-poppins">
+
+<div class="fixed inset-0 -z-10 overflow-hidden">
+
+    <div class="absolute w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl top-0 left-0"></div>
+
+    <div class="absolute w-96 h-96 bg-blue-600/20 rounded-full blur-3xl bottom-0 right-0"></div>
+
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+
+    <div class="flex justify-between items-center mb-12">
+
+        <h1 class="text-4xl font-bold">
+
+            <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+
+            Scan Report
+
+        </h1>
+
+        <a href="/"
+           class="bg-cyan-500 hover:bg-cyan-400 text-black px-6 py-3 rounded-xl font-semibold">
+
+            Scan Another QR
+
+        </a>
+
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10">
+
+        <!-- LEFT CARD -->
+
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+
+            <h2 class="text-2xl font-semibold mb-6">
+
+                Uploaded QR
+
+            </h2>
+
+            {% if image %}
+
+                <img src="{{ url_for('static', filename='uploads/' + image) }}"
+                    class="rounded-2xl w-full border border-slate-700">
+
+            {% else %}
+
+                <div class="rounded-2xl border border-slate-700 bg-slate-800
+                            h-64 flex flex-col items-center justify-center">
+
+                    <i class="fa-solid fa-camera text-5xl text-cyan-400"></i>
+
+                    <p class="mt-4 text-slate-300 font-semibold">
+                        Webcam Scan
+                    </p>
+
+                    <p class="mt-2 text-slate-500 text-sm">
+                        QR code captured using your webcam
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+            <div class="mt-8">
+
+                <h3 class="text-xl font-semibold">
+
+                    Extracted URL
+
+                </h3>
+
+                <div class="bg-slate-800 mt-4 p-5 rounded-xl break-all">
+
+                    {{ url }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT CARD -->
+
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+
+            <div class="flex justify-between items-center">
+
+                <h2 class="text-2xl font-semibold">
+
+                    Security Analysis
+
+                </h2>
+
+                {% if prediction=="Safe" %}
+
+                <span class="bg-green-500 px-4 py-2 rounded-full">
+
+                    Safe
+
+                </span>
+
+                {% elif prediction=="Suspicious" %}
+
+                <span class="bg-yellow-500 text-black px-4 py-2 rounded-full">
+
+                    Suspicious
+
+                </span>
+
+                {% else %}
+
+                <span class="bg-red-500 px-4 py-2 rounded-full">
+
+                    Phishing
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="flex justify-center mt-10">
+
+                <div class="w-52 h-52 rounded-full border-[16px]
+
+                {% if prediction=='Safe' %}
+
+                border-green-500
+
+                {% elif prediction=='Suspicious' %}
+
+                border-yellow-500
+
+                {% else %}
+
+                border-red-500
+
+                {% endif %}
+
+                flex items-center justify-center">
+
+                    <div class="text-center">
+
+                        <h2 class="text-6xl font-bold">
+
+                            {{ risk_score }}%
+
+                        </h2>
+
+                        <p class="text-slate-400">
+
+                            Rule-Based Risk Score
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Machine Learning Analysis -->
+
+            <div class="mt-10 bg-slate-800 rounded-2xl p-5 flex justify-between items-center border border-slate-700">
+
+                <div>
+
+                    <p class="text-xs uppercase tracking-wider text-slate-400">
+                        Machine Learning Model (Random Forest)
+                    </p>
+
+                    <p class="text-lg font-semibold mt-1">
+                        Prediction:
+                        {% if ml_prediction == "Safe" %}
+                        <span class="text-green-400">{{ ml_prediction }}</span>
+                        {% else %}
+                        <span class="text-red-400">{{ ml_prediction }}</span>
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <div class="text-right">
+
+                    <p class="text-2xl font-bold text-cyan-400">
+                        {{ confidence }}%
+                    </p>
+
+                    <p class="text-xs text-slate-400">
+                        ML Confidence
+                    </p>
+
+                </div>
+
+            </div>
+            
+            <!-- Threat Indicators -->
+
+            <div class="mt-12">
+
+                <h3 class="text-xl font-semibold mb-6">
+
+                    Threat Indicators
+
+                </h3>
+
+                <div class="space-y-4">
+
+                    {% for reason in reasons %}
+
+                    <div
+                        class="bg-slate-800 rounded-xl p-4 flex items-center gap-4">
+
+                        <div
+                            class="w-10 h-10 rounded-full bg-cyan-500 flex items-center justify-center">
+
+                            <i class="fa-solid fa-circle-check text-black"></i>
+
+                        </div>
+
+                        <span>
+
+                            {{ reason }}
+
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Recommendation -->
+
+            <div class="mt-10 bg-slate-800 rounded-2xl p-6">
+
+                <h3 class="text-xl font-semibold mb-4">
+                    Security Recommendation
+                </h3>
+
+                {% if prediction == "Safe" %}
+
+                    {% if "Website does not use HTTPS." in reasons %}
+
+                    <p class="text-yellow-400">
+                        No major phishing indicators were detected. However, this
+                        website does not use HTTPS. Exercise caution before entering
+                        personal or sensitive information.
+                    </p>
+
+                    {% else %}
+
+                    <p class="text-green-400">
+                        No major phishing indicators were detected. However, always
+                        verify the website before entering sensitive information.
+                    </p>
+
+                    {% endif %}
+
+                {% elif prediction == "Suspicious" %}
+
+                    <p class="text-yellow-400">
+                        This website shows some suspicious characteristics.
+                        Exercise caution and verify the destination before entering
+                        personal or sensitive information.
+                    </p>
+
+                {% elif prediction == "Phishing" %}
+
+                    <p class="text-red-400">
+                        This website shows strong phishing indicators. Avoid visiting
+                        the website or entering passwords, banking details, payment
+                        information, or other sensitive data.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Action Buttons -->
+
+            <div class="grid md:grid-cols-2 gap-5 mt-10">
+
+                <button
+                    onclick="copyURL()"
+                    class="bg-cyan-500 hover:bg-cyan-400 transition rounded-xl py-4 text-black font-semibold">
+
+                    <i class="fa-solid fa-copy mr-2"></i>
+
+                    Copy URL
+
+                </button>
+
+                {% if prediction=="Phishing" %}
+
+                <button
+                    disabled
+                    class="bg-slate-700 cursor-not-allowed rounded-xl py-4">
+
+                    <i class="fa-solid fa-ban mr-2"></i>
+
+                    Blocked
+
+                </button>
+
+                {% else %}
+
+                <a href="{{ url }}"
+                   target="_blank"
+                   class="bg-green-500 hover:bg-green-400 transition rounded-xl py-4 text-center text-black font-semibold">
+
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i>
+
+                    Open Website
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function copyURL() {
+
+    navigator.clipboard.writeText("{{ url }}");
+
+    alert("URL copied to clipboard!");
+
+}
+
+</script>
+
+</body>
+
+</html>

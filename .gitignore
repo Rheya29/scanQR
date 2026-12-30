@@ -1,0 +1,27 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+*.db
+
+# Uploads
+static/uploads/
+
+# Model files (optional while developing)
+# model/*.pkl
+
+# VS Code
+.vscode/
+
+# Environment variables
+.env
+
+# Dataset
+dataset/
+
+# Local backups
+*.bak
